@@ -20,6 +20,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Login to GHCR
         uses: docker/login-action@v3
         with:
@@ -32,14 +35,12 @@ jobs:
         run: |
           echo "TAG=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
-      - name: Build Image
+      - name: Build and Push Multi-Arch Image
         run: |
-          docker build \
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
             -f infra/docker/Dockerfile \
             -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest \
             -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.TAG }} \
-            api
-
-      - name: Push Image
-        run: |
-          docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }} --all-tags
+            api \
+            --push
