@@ -1,0 +1,131 @@
+name: Run Tests with Coverage
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  controller-tests:
+    name: Delivery Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+
+      - name: Download dependencies
+        run: | 
+          cd api
+          go mod download
+
+      - name: Run controller tests
+        run: |
+          cd api
+          go test -coverprofile=cover.out -coverpkg=./delivery/controllers ./tests/delivery/controllers/...
+          go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//' > coverage.txt
+          COVERAGE=$(cat coverage.txt)
+          echo "Controller coverage: $COVERAGE%"
+          if (( $(echo "$COVERAGE < 95" | bc -l) )); then
+            echo "Controller test coverage < 95%"
+            exit 1
+          fi
+
+  usecase-tests:
+    name: Use Case Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+
+      - name: Download dependencies
+        run: |
+          cd api
+          go mod download
+
+      - name: Run use case tests
+        run: |
+          cd api
+          go test -coverprofile=cover.out -coverpkg=./usecase ./tests/usecase/...
+          go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//' > coverage.txt
+          COVERAGE=$(cat coverage.txt)
+          echo "Usecase coverage: $COVERAGE%"
+          if (( $(echo "$COVERAGE < 95" | bc -l) )); then
+            echo "Usecase test coverage < 95%"
+            exit 1
+          fi
+
+  repository-tests:
+    name: Repository Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+
+      - name: Download dependencies
+        run: |
+          cd api
+          go mod download
+
+      - name: Run repository tests
+        run: |
+          cd api
+          go test -coverprofile=cover.out -coverpkg=./repository ./tests/repository/...
+          go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//' > coverage.txt
+          COVERAGE=$(cat coverage.txt)
+          echo "Repository coverage: $COVERAGE%"
+          if (( $(echo "$COVERAGE < 80" | bc -l) )); then
+            echo "Repository test coverage < 80%"
+            exit 1
+          fi
+
+  middleware-tests:
+    name: Middleware Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+
+      - name: Download dependencies
+        run: |
+          cd api
+          go mod download
+
+      - name: Run middleware tests
+        run: |
+          cd api
+          go test -coverprofile=cover.out -coverpkg=./infrastructure/middleware ./tests/infrastructure/middleware/...
+          go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//' > coverage.txt
+          COVERAGE=$(cat coverage.txt)
+          echo "Middleware coverage: $COVERAGE%"
+          if (( $(echo "$COVERAGE < 95" | bc -l) )); then
+            echo "Middleware test coverage < 95%"
+            exit 1
+          fi
