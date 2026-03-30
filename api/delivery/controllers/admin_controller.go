@@ -17,7 +17,7 @@ func NewAdminController(adminUsecase domain.AdminUsecase) *AdminController {
 }
 
 func (c *AdminController) GetProfile(ctx *gin.Context) {
-	user, ok := ctx.MustGet("user").(*domain.AuthenticatedUser)
+	user, ok := GetUserFromContext(ctx)
 	if !ok {
 		handleError(ctx, domain.NewUnauthorizedError("unauthorized"))
 		return
@@ -33,7 +33,7 @@ func (c *AdminController) GetProfile(ctx *gin.Context) {
 }
 
 func (c *AdminController) UpdateProfile(ctx *gin.Context) {
-	user, ok := ctx.MustGet("user").(*domain.AuthenticatedUser)
+	user, ok := GetUserFromContext(ctx)
 	if !ok {
 		handleError(ctx, domain.NewUnauthorizedError("unauthorized"))
 		return
