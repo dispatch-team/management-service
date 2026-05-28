@@ -240,43 +240,31 @@ func TestAdminController_Login(t *testing.T) {
 
 func TestAdminController_GetUserInfo(t *testing.T) {
 	keycloakID := "user-123"
-	token := "valid-token"
 	tests := []struct {
 		name           string
 		keycloakID     string
-		token          string
 		setupMocks     func(m *mocks.MockAdminUsecase)
 		expectedStatus int
 	}{
 		{
 			name:       "success",
 			keycloakID: keycloakID,
-			token:      "Bearer " + token,
 			setupMocks: func(m *mocks.MockAdminUsecase) {
-				m.On("GetUserInfo", mock.Anything, token, keycloakID).Return(&dtos.KeycloakUserDTO{}, nil)
+				m.On("GetUserInfo", mock.Anything, keycloakID).Return(&dtos.KeycloakUserDTO{}, nil)
 			},
 			expectedStatus: http.StatusOK,
 		},
 		{
 			name:           "missing id",
 			keycloakID:     "",
-			token:          "Bearer " + token,
 			setupMocks:     func(m *mocks.MockAdminUsecase) {},
 			expectedStatus: http.StatusBadRequest,
 		},
 		{
-			name:           "invalid token format",
-			keycloakID:     keycloakID,
-			token:          "invalid-token",
-			setupMocks:     func(m *mocks.MockAdminUsecase) {},
-			expectedStatus: http.StatusUnauthorized,
-		},
-		{
 			name:       "usecase error",
 			keycloakID: keycloakID,
-			token:      "Bearer " + token,
 			setupMocks: func(m *mocks.MockAdminUsecase) {
-				m.On("GetUserInfo", mock.Anything, token, keycloakID).Return(nil, domain.NewInternalError("error", nil))
+				m.On("GetUserInfo", mock.Anything, keycloakID).Return(nil, domain.NewInternalError("error", nil))
 			},
 			expectedStatus: http.StatusInternalServerError,
 		},
@@ -291,9 +279,6 @@ func TestAdminController_GetUserInfo(t *testing.T) {
 			ctx, w := test_helpers.SetupGinContext()
 			ctx.Params = []gin.Param{{Key: "id", Value: tt.keycloakID}}
 			ctx.Request, _ = http.NewRequest("GET", "/", nil)
-			if tt.token != "" {
-				ctx.Request.Header.Set("Authorization", tt.token)
-			}
 
 			controller.GetUserInfo(ctx)
 
@@ -304,43 +289,31 @@ func TestAdminController_GetUserInfo(t *testing.T) {
 
 func TestAdminController_GetUserInfoByUsername(t *testing.T) {
 	username := "testuser"
-	token := "valid-token"
 	tests := []struct {
 		name           string
 		username       string
-		token          string
 		setupMocks     func(m *mocks.MockAdminUsecase)
 		expectedStatus int
 	}{
 		{
 			name:       "success",
 			username:   username,
-			token:      "Bearer " + token,
 			setupMocks: func(m *mocks.MockAdminUsecase) {
-				m.On("GetUserInfoByUsername", mock.Anything, token, username).Return(&dtos.KeycloakUserDTO{}, nil)
+				m.On("GetUserInfoByUsername", mock.Anything, username).Return(&dtos.KeycloakUserDTO{}, nil)
 			},
 			expectedStatus: http.StatusOK,
 		},
 		{
 			name:           "missing username",
 			username:       "",
-			token:          "Bearer " + token,
 			setupMocks:     func(m *mocks.MockAdminUsecase) {},
 			expectedStatus: http.StatusBadRequest,
 		},
 		{
-			name:           "invalid token format",
-			username:       username,
-			token:          "invalid-token",
-			setupMocks:     func(m *mocks.MockAdminUsecase) {},
-			expectedStatus: http.StatusUnauthorized,
-		},
-		{
 			name:       "usecase error",
 			username:   username,
-			token:      "Bearer " + token,
 			setupMocks: func(m *mocks.MockAdminUsecase) {
-				m.On("GetUserInfoByUsername", mock.Anything, token, username).Return(nil, domain.NewInternalError("error", nil))
+				m.On("GetUserInfoByUsername", mock.Anything, username).Return(nil, domain.NewInternalError("error", nil))
 			},
 			expectedStatus: http.StatusInternalServerError,
 		},
@@ -355,9 +328,6 @@ func TestAdminController_GetUserInfoByUsername(t *testing.T) {
 			ctx, w := test_helpers.SetupGinContext()
 			ctx.Params = []gin.Param{{Key: "username", Value: tt.username}}
 			ctx.Request, _ = http.NewRequest("GET", "/", nil)
-			if tt.token != "" {
-				ctx.Request.Header.Set("Authorization", tt.token)
-			}
 
 			controller.GetUserInfoByUsername(ctx)
 

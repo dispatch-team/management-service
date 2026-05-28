@@ -108,8 +108,8 @@ func (_c *MockAdminUsecase_GetAdminProfile_Call) RunAndReturn(run func(ctx conte
 }
 
 // GetUserInfo provides a mock function for the type MockAdminUsecase
-func (_mock *MockAdminUsecase) GetUserInfo(ctx context.Context, token string, keycloakID string) (*dtos.KeycloakUserDTO, error) {
-	ret := _mock.Called(ctx, token, keycloakID)
+func (_mock *MockAdminUsecase) GetUserInfo(ctx context.Context, keycloakID string) (*dtos.KeycloakUserDTO, error) {
+	ret := _mock.Called(ctx, keycloakID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetUserInfo")
@@ -117,18 +117,18 @@ func (_mock *MockAdminUsecase) GetUserInfo(ctx context.Context, token string, ke
 
 	var r0 *dtos.KeycloakUserDTO
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*dtos.KeycloakUserDTO, error)); ok {
-		return returnFunc(ctx, token, keycloakID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*dtos.KeycloakUserDTO, error)); ok {
+		return returnFunc(ctx, keycloakID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *dtos.KeycloakUserDTO); ok {
-		r0 = returnFunc(ctx, token, keycloakID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *dtos.KeycloakUserDTO); ok {
+		r0 = returnFunc(ctx, keycloakID)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*dtos.KeycloakUserDTO)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
-		r1 = returnFunc(ctx, token, keycloakID)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, keycloakID)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -142,13 +142,12 @@ type MockAdminUsecase_GetUserInfo_Call struct {
 
 // GetUserInfo is a helper method to define mock.On call
 //   - ctx context.Context
-//   - token string
 //   - keycloakID string
-func (_e *MockAdminUsecase_Expecter) GetUserInfo(ctx interface{}, token interface{}, keycloakID interface{}) *MockAdminUsecase_GetUserInfo_Call {
-	return &MockAdminUsecase_GetUserInfo_Call{Call: _e.mock.On("GetUserInfo", ctx, token, keycloakID)}
+func (_e *MockAdminUsecase_Expecter) GetUserInfo(ctx interface{}, keycloakID interface{}) *MockAdminUsecase_GetUserInfo_Call {
+	return &MockAdminUsecase_GetUserInfo_Call{Call: _e.mock.On("GetUserInfo", ctx, keycloakID)}
 }
 
-func (_c *MockAdminUsecase_GetUserInfo_Call) Run(run func(ctx context.Context, token string, keycloakID string)) *MockAdminUsecase_GetUserInfo_Call {
+func (_c *MockAdminUsecase_GetUserInfo_Call) Run(run func(ctx context.Context, keycloakID string)) *MockAdminUsecase_GetUserInfo_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -158,14 +157,9 @@ func (_c *MockAdminUsecase_GetUserInfo_Call) Run(run func(ctx context.Context, t
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
-		var arg2 string
-		if args[2] != nil {
-			arg2 = args[2].(string)
-		}
 		run(
 			arg0,
 			arg1,
-			arg2,
 		)
 	})
 	return _c
@@ -176,14 +170,14 @@ func (_c *MockAdminUsecase_GetUserInfo_Call) Return(keycloakUserDTO *dtos.Keyclo
 	return _c
 }
 
-func (_c *MockAdminUsecase_GetUserInfo_Call) RunAndReturn(run func(ctx context.Context, token string, keycloakID string) (*dtos.KeycloakUserDTO, error)) *MockAdminUsecase_GetUserInfo_Call {
+func (_c *MockAdminUsecase_GetUserInfo_Call) RunAndReturn(run func(ctx context.Context, keycloakID string) (*dtos.KeycloakUserDTO, error)) *MockAdminUsecase_GetUserInfo_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetUserInfoByUsername provides a mock function for the type MockAdminUsecase
-func (_mock *MockAdminUsecase) GetUserInfoByUsername(ctx context.Context, token string, username string) (*dtos.KeycloakUserDTO, error) {
-	ret := _mock.Called(ctx, token, username)
+func (_mock *MockAdminUsecase) GetUserInfoByUsername(ctx context.Context, username string) (*dtos.KeycloakUserDTO, error) {
+	ret := _mock.Called(ctx, username)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetUserInfoByUsername")
@@ -191,18 +185,18 @@ func (_mock *MockAdminUsecase) GetUserInfoByUsername(ctx context.Context, token 
 
 	var r0 *dtos.KeycloakUserDTO
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*dtos.KeycloakUserDTO, error)); ok {
-		return returnFunc(ctx, token, username)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*dtos.KeycloakUserDTO, error)); ok {
+		return returnFunc(ctx, username)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *dtos.KeycloakUserDTO); ok {
-		r0 = returnFunc(ctx, token, username)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *dtos.KeycloakUserDTO); ok {
+		r0 = returnFunc(ctx, username)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*dtos.KeycloakUserDTO)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
-		r1 = returnFunc(ctx, token, username)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, username)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -216,13 +210,12 @@ type MockAdminUsecase_GetUserInfoByUsername_Call struct {
 
 // GetUserInfoByUsername is a helper method to define mock.On call
 //   - ctx context.Context
-//   - token string
 //   - username string
-func (_e *MockAdminUsecase_Expecter) GetUserInfoByUsername(ctx interface{}, token interface{}, username interface{}) *MockAdminUsecase_GetUserInfoByUsername_Call {
-	return &MockAdminUsecase_GetUserInfoByUsername_Call{Call: _e.mock.On("GetUserInfoByUsername", ctx, token, username)}
+func (_e *MockAdminUsecase_Expecter) GetUserInfoByUsername(ctx interface{}, username interface{}) *MockAdminUsecase_GetUserInfoByUsername_Call {
+	return &MockAdminUsecase_GetUserInfoByUsername_Call{Call: _e.mock.On("GetUserInfoByUsername", ctx, username)}
 }
 
-func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) Run(run func(ctx context.Context, token string, username string)) *MockAdminUsecase_GetUserInfoByUsername_Call {
+func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) Run(run func(ctx context.Context, username string)) *MockAdminUsecase_GetUserInfoByUsername_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -232,14 +225,9 @@ func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) Run(run func(ctx context.
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
-		var arg2 string
-		if args[2] != nil {
-			arg2 = args[2].(string)
-		}
 		run(
 			arg0,
 			arg1,
-			arg2,
 		)
 	})
 	return _c
@@ -250,7 +238,7 @@ func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) Return(keycloakUserDTO *d
 	return _c
 }
 
-func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) RunAndReturn(run func(ctx context.Context, token string, username string) (*dtos.KeycloakUserDTO, error)) *MockAdminUsecase_GetUserInfoByUsername_Call {
+func (_c *MockAdminUsecase_GetUserInfoByUsername_Call) RunAndReturn(run func(ctx context.Context, username string) (*dtos.KeycloakUserDTO, error)) *MockAdminUsecase_GetUserInfoByUsername_Call {
 	_c.Call.Return(run)
 	return _c
 }

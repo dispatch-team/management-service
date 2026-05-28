@@ -130,8 +130,13 @@ func (u *AdminUsecase) Login(ctx context.Context, req *dtos.LoginRequest) (*dtos
 	}, nil
 }
 
-func (u *AdminUsecase) GetUserInfo(ctx context.Context, token string, keycloakID string) (*dtos.KeycloakUserDTO, error) {
-	user, err := u.keycloakService.GetUserByID(ctx, token, u.env.KEYCLOAK_REALM, keycloakID)
+func (u *AdminUsecase) GetUserInfo(ctx context.Context, keycloakID string) (*dtos.KeycloakUserDTO, error) {
+	adminToken, err := u.keycloakService.GetToken(ctx, u.env.KEYCLOAK_REALM, u.env.KEYCLOAK_CLIENT_ID, u.env.KEYCLOAK_CLIENT_SECRET, u.env.KEYCLOAK_ADMIN_USERNAME, u.env.KEYCLOAK_ADMIN_PASSWORD)
+	if err != nil {
+		return nil, err
+	}
+
+	user, err := u.keycloakService.GetUserByID(ctx, adminToken.AccessToken, u.env.KEYCLOAK_REALM, keycloakID)
 	if err != nil {
 		return nil, err
 	}
@@ -148,8 +153,13 @@ func (u *AdminUsecase) GetUserInfo(ctx context.Context, token string, keycloakID
 	}, nil
 }
 
-func (u *AdminUsecase) GetUserInfoByUsername(ctx context.Context, token string, username string) (*dtos.KeycloakUserDTO, error) {
-	users, err := u.keycloakService.GetUsers(ctx, token, u.env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+func (u *AdminUsecase) GetUserInfoByUsername(ctx context.Context, username string) (*dtos.KeycloakUserDTO, error) {
+	adminToken, err := u.keycloakService.GetToken(ctx, u.env.KEYCLOAK_REALM, u.env.KEYCLOAK_CLIENT_ID, u.env.KEYCLOAK_CLIENT_SECRET, u.env.KEYCLOAK_ADMIN_USERNAME, u.env.KEYCLOAK_ADMIN_PASSWORD)
+	if err != nil {
+		return nil, err
+	}
+
+	users, err := u.keycloakService.GetUsers(ctx, adminToken.AccessToken, u.env.KEYCLOAK_REALM, gocloak.GetUsersParams{
 		Username: &username,
 		Exact:    gocloak.BoolP(true),
 	})
