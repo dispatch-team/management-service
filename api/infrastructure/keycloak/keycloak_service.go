@@ -29,6 +29,10 @@ func (s *KeycloakService) GetUserByID(ctx context.Context, token, realm, userID 
 	return s.client.GetUserByID(ctx, token, realm, userID)
 }
 
+func (s *KeycloakService) GetUsers(ctx context.Context, token, realm string, params gocloak.GetUsersParams) ([]*gocloak.User, error) {
+	return s.client.GetUsers(ctx, token, realm, params)
+}
+
 func (s *KeycloakService) UpdateUser(ctx context.Context, token, realm string, user gocloak.User) error {
 	return s.client.UpdateUser(ctx, token, realm, user)
 }

@@ -18,4 +18,5 @@ func NewAdminRouter(api *gin.RouterGroup, authMiddleware gin.HandlerFunc, client
 	admin.GET("/profile", adminController.GetProfile)
 	admin.PATCH("/profile", adminController.UpdateProfile)
 	admin.GET("/users/:id", adminController.GetUserInfo)
+	admin.GET("/users/username/:username", adminController.GetUserInfoByUsername)
 }

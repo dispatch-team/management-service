@@ -301,3 +301,67 @@ func TestAdminController_GetUserInfo(t *testing.T) {
 		})
 	}
 }
+
+func TestAdminController_GetUserInfoByUsername(t *testing.T) {
+	username := "testuser"
+	token := "valid-token"
+	tests := []struct {
+		name           string
+		username       string
+		token          string
+		setupMocks     func(m *mocks.MockAdminUsecase)
+		expectedStatus int
+	}{
+		{
+			name:       "success",
+			username:   username,
+			token:      "Bearer " + token,
+			setupMocks: func(m *mocks.MockAdminUsecase) {
+				m.On("GetUserInfoByUsername", mock.Anything, token, username).Return(&dtos.KeycloakUserDTO{}, nil)
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
+			name:           "missing username",
+			username:       "",
+			token:          "Bearer " + token,
+			setupMocks:     func(m *mocks.MockAdminUsecase) {},
+			expectedStatus: http.StatusBadRequest,
+		},
+		{
+			name:           "invalid token format",
+			username:       username,
+			token:          "invalid-token",
+			setupMocks:     func(m *mocks.MockAdminUsecase) {},
+			expectedStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "usecase error",
+			username:   username,
+			token:      "Bearer " + token,
+			setupMocks: func(m *mocks.MockAdminUsecase) {
+				m.On("GetUserInfoByUsername", mock.Anything, token, username).Return(nil, domain.NewInternalError("error", nil))
+			},
+			expectedStatus: http.StatusInternalServerError,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mu := mocks.NewMockAdminUsecase(t)
+			tt.setupMocks(mu)
+			controller := controllers.NewAdminController(mu)
+
+			ctx, w := test_helpers.SetupGinContext()
+			ctx.Params = []gin.Param{{Key: "username", Value: tt.username}}
+			ctx.Request, _ = http.NewRequest("GET", "/", nil)
+			if tt.token != "" {
+				ctx.Request.Header.Set("Authorization", tt.token)
+			}
+
+			controller.GetUserInfoByUsername(ctx)
+
+			assert.Equal(t, tt.expectedStatus, w.Code)
+		})
+	}
+}

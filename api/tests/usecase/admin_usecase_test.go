@@ -315,3 +315,76 @@ func TestAdminUsecase_GetUserInfo(t *testing.T) {
 		})
 	}
 }
+
+func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
+	ctx := context.Background()
+	token := "valid-token"
+	username := "testuser"
+
+	tests := []struct {
+		name          string
+		setupMocks    func(m *test_helpers.AdminUsecaseMocks)
+		expectedError string
+	}{
+		{
+			name: "success",
+			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
+				users := []*gocloak.User{
+					{
+						ID:            test_helpers.StrPointer("user-123"),
+						Username:      test_helpers.StrPointer(username),
+						Email:         test_helpers.StrPointer("test@example.com"),
+						FirstName:     test_helpers.StrPointer("Test"),
+						LastName:      test_helpers.StrPointer("User"),
+						EmailVerified: gocloak.BoolP(true),
+						Enabled:       gocloak.BoolP(true),
+						Attributes:    &map[string][]string{"test": {"attr"}},
+					},
+				}
+				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+					Username: &username,
+					Exact:    gocloak.BoolP(true),
+				}).Return(users, nil)
+			},
+		},
+		{
+			name: "not found",
+			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
+				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+					Username: &username,
+					Exact:    gocloak.BoolP(true),
+				}).Return([]*gocloak.User{}, nil)
+			},
+			expectedError: "user not found",
+		},
+		{
+			name: "keycloak error",
+			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
+				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+					Username: &username,
+					Exact:    gocloak.BoolP(true),
+				}).Return(nil, errors.New("keycloak error"))
+			},
+			expectedError: "keycloak error",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := test_helpers.SetupAdminUsecase(t)
+			tt.setupMocks(m)
+
+			res, err := m.Usecase.GetUserInfoByUsername(ctx, token, username)
+
+			if tt.expectedError != "" {
+				assert.Error(t, err)
+				assert.Contains(t, err.Error(), tt.expectedError)
+				assert.Nil(t, res)
+			} else {
+				assert.NoError(t, err)
+				assert.NotNil(t, res)
+				assert.Equal(t, username, res.Username)
+			}
+		})
+	}
+}

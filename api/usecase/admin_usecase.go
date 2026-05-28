@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/Nerzal/gocloak/v13"
 	"github.com/timid-zy/dispatch-management-service/domain"
 	"github.com/timid-zy/dispatch-management-service/domain/dtos"
 )
@@ -135,6 +136,32 @@ func (u *AdminUsecase) GetUserInfo(ctx context.Context, token string, keycloakID
 		return nil, err
 	}
 
+	return &dtos.KeycloakUserDTO{
+		ID:            *user.ID,
+		Username:      *user.Username,
+		Email:         *user.Email,
+		FirstName:     *user.FirstName,
+		LastName:      *user.LastName,
+		EmailVerified: *user.EmailVerified,
+		Enabled:       *user.Enabled,
+		Attributes:    *user.Attributes,
+	}, nil
+}
+
+func (u *AdminUsecase) GetUserInfoByUsername(ctx context.Context, token string, username string) (*dtos.KeycloakUserDTO, error) {
+	users, err := u.keycloakService.GetUsers(ctx, token, u.env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+		Username: &username,
+		Exact:    gocloak.BoolP(true),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if len(users) == 0 {
+		return nil, domain.NewNotFoundError("user not found")
+	}
+
+	user := users[0]
 	return &dtos.KeycloakUserDTO{
 		ID:            *user.ID,
 		Username:      *user.Username,

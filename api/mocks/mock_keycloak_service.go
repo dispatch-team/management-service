@@ -439,6 +439,86 @@ func (_c *MockKeycloakService_GetUserByID_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// GetUsers provides a mock function for the type MockKeycloakService
+func (_mock *MockKeycloakService) GetUsers(ctx context.Context, token string, realm string, params gocloak.GetUsersParams) ([]*gocloak.User, error) {
+	ret := _mock.Called(ctx, token, realm, params)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUsers")
+	}
+
+	var r0 []*gocloak.User
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, gocloak.GetUsersParams) ([]*gocloak.User, error)); ok {
+		return returnFunc(ctx, token, realm, params)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, gocloak.GetUsersParams) []*gocloak.User); ok {
+		r0 = returnFunc(ctx, token, realm, params)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]*gocloak.User)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, gocloak.GetUsersParams) error); ok {
+		r1 = returnFunc(ctx, token, realm, params)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockKeycloakService_GetUsers_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUsers'
+type MockKeycloakService_GetUsers_Call struct {
+	*mock.Call
+}
+
+// GetUsers is a helper method to define mock.On call
+//   - ctx context.Context
+//   - token string
+//   - realm string
+//   - params gocloak.GetUsersParams
+func (_e *MockKeycloakService_Expecter) GetUsers(ctx interface{}, token interface{}, realm interface{}, params interface{}) *MockKeycloakService_GetUsers_Call {
+	return &MockKeycloakService_GetUsers_Call{Call: _e.mock.On("GetUsers", ctx, token, realm, params)}
+}
+
+func (_c *MockKeycloakService_GetUsers_Call) Run(run func(ctx context.Context, token string, realm string, params gocloak.GetUsersParams)) *MockKeycloakService_GetUsers_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 gocloak.GetUsersParams
+		if args[3] != nil {
+			arg3 = args[3].(gocloak.GetUsersParams)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockKeycloakService_GetUsers_Call) Return(users []*gocloak.User, err error) *MockKeycloakService_GetUsers_Call {
+	_c.Call.Return(users, err)
+	return _c
+}
+
+func (_c *MockKeycloakService_GetUsers_Call) RunAndReturn(run func(ctx context.Context, token string, realm string, params gocloak.GetUsersParams) ([]*gocloak.User, error)) *MockKeycloakService_GetUsers_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RefreshToken provides a mock function for the type MockKeycloakService
 func (_mock *MockKeycloakService) RefreshToken(ctx context.Context, realm string, clientID string, clientSecret string, refreshToken string) (*gocloak.JWT, error) {
 	ret := _mock.Called(ctx, realm, clientID, clientSecret, refreshToken)
