@@ -262,7 +262,6 @@ func TestAdminUsecase_Login(t *testing.T) {
 
 func TestAdminUsecase_GetUserInfo(t *testing.T) {
 	ctx := context.Background()
-	token := "valid-token"
 	keycloakID := "user-123"
 
 	tests := []struct {
@@ -283,13 +282,22 @@ func TestAdminUsecase_GetUserInfo(t *testing.T) {
 					Enabled:       gocloak.BoolP(true),
 					Attributes:    &map[string][]string{"test": {"attr"}},
 				}
-				m.KeycloakService.On("GetUserByID", ctx, token, m.Env.KEYCLOAK_REALM, keycloakID).Return(user, nil)
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(&gocloak.JWT{AccessToken: "admin-token"}, nil)
+				m.KeycloakService.On("GetUserByID", ctx, "admin-token", m.Env.KEYCLOAK_REALM, keycloakID).Return(user, nil)
 			},
+		},
+		{
+			name: "get token error",
+			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(nil, errors.New("token error"))
+			},
+			expectedError: "token error",
 		},
 		{
 			name: "keycloak error",
 			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
-				m.KeycloakService.On("GetUserByID", ctx, token, m.Env.KEYCLOAK_REALM, keycloakID).Return(nil, errors.New("keycloak error"))
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(&gocloak.JWT{AccessToken: "admin-token"}, nil)
+				m.KeycloakService.On("GetUserByID", ctx, "admin-token", m.Env.KEYCLOAK_REALM, keycloakID).Return(nil, errors.New("keycloak error"))
 			},
 			expectedError: "keycloak error",
 		},
@@ -300,7 +308,7 @@ func TestAdminUsecase_GetUserInfo(t *testing.T) {
 			m := test_helpers.SetupAdminUsecase(t)
 			tt.setupMocks(m)
 
-			res, err := m.Usecase.GetUserInfo(ctx, token, keycloakID)
+			res, err := m.Usecase.GetUserInfo(ctx, keycloakID)
 
 			if tt.expectedError != "" {
 				assert.Error(t, err)
@@ -318,7 +326,6 @@ func TestAdminUsecase_GetUserInfo(t *testing.T) {
 
 func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
 	ctx := context.Background()
-	token := "valid-token"
 	username := "testuser"
 
 	tests := []struct {
@@ -341,7 +348,8 @@ func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
 						Attributes:    &map[string][]string{"test": {"attr"}},
 					},
 				}
-				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(&gocloak.JWT{AccessToken: "admin-token"}, nil)
+				m.KeycloakService.On("GetUsers", ctx, "admin-token", m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
 					Username: &username,
 					Exact:    gocloak.BoolP(true),
 				}).Return(users, nil)
@@ -350,7 +358,8 @@ func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
 		{
 			name: "not found",
 			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
-				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(&gocloak.JWT{AccessToken: "admin-token"}, nil)
+				m.KeycloakService.On("GetUsers", ctx, "admin-token", m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
 					Username: &username,
 					Exact:    gocloak.BoolP(true),
 				}).Return([]*gocloak.User{}, nil)
@@ -360,7 +369,8 @@ func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
 		{
 			name: "keycloak error",
 			setupMocks: func(m *test_helpers.AdminUsecaseMocks) {
-				m.KeycloakService.On("GetUsers", ctx, token, m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
+				m.KeycloakService.On("GetToken", ctx, m.Env.KEYCLOAK_REALM, m.Env.KEYCLOAK_CLIENT_ID, m.Env.KEYCLOAK_CLIENT_SECRET, m.Env.KEYCLOAK_ADMIN_USERNAME, m.Env.KEYCLOAK_ADMIN_PASSWORD).Return(&gocloak.JWT{AccessToken: "admin-token"}, nil)
+				m.KeycloakService.On("GetUsers", ctx, "admin-token", m.Env.KEYCLOAK_REALM, gocloak.GetUsersParams{
 					Username: &username,
 					Exact:    gocloak.BoolP(true),
 				}).Return(nil, errors.New("keycloak error"))
@@ -374,7 +384,7 @@ func TestAdminUsecase_GetUserInfoByUsername(t *testing.T) {
 			m := test_helpers.SetupAdminUsecase(t)
 			tt.setupMocks(m)
 
-			res, err := m.Usecase.GetUserInfoByUsername(ctx, token, username)
+			res, err := m.Usecase.GetUserInfoByUsername(ctx, username)
 
 			if tt.expectedError != "" {
 				assert.Error(t, err)

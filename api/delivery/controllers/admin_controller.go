@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/timid-zy/dispatch-management-service/domain"
@@ -40,15 +39,7 @@ func (c *AdminController) GetUserInfo(ctx *gin.Context) {
 		return
 	}
 
-	authHeader := ctx.GetHeader("Authorization")
-	tokenParts := strings.Split(authHeader, " ")
-	if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
-		handleError(ctx, domain.NewUnauthorizedError("invalid token format"))
-		return
-	}
-	token := tokenParts[1]
-
-	user, err := c.adminUsecase.GetUserInfo(ctx.Request.Context(), token, keycloakID)
+	user, err := c.adminUsecase.GetUserInfo(ctx.Request.Context(), keycloakID)
 	if err != nil {
 		handleError(ctx, err)
 		return
@@ -64,15 +55,7 @@ func (c *AdminController) GetUserInfoByUsername(ctx *gin.Context) {
 		return
 	}
 
-	authHeader := ctx.GetHeader("Authorization")
-	tokenParts := strings.Split(authHeader, " ")
-	if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
-		handleError(ctx, domain.NewUnauthorizedError("invalid token format"))
-		return
-	}
-	token := tokenParts[1]
-
-	user, err := c.adminUsecase.GetUserInfoByUsername(ctx.Request.Context(), token, username)
+	user, err := c.adminUsecase.GetUserInfoByUsername(ctx.Request.Context(), username)
 	if err != nil {
 		handleError(ctx, err)
 		return
