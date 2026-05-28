@@ -129,6 +129,24 @@ func (u *AdminUsecase) Login(ctx context.Context, req *dtos.LoginRequest) (*dtos
 	}, nil
 }
 
+func (u *AdminUsecase) GetUserInfo(ctx context.Context, token string, keycloakID string) (*dtos.KeycloakUserDTO, error) {
+	user, err := u.keycloakService.GetUserByID(ctx, token, u.env.KEYCLOAK_REALM, keycloakID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &dtos.KeycloakUserDTO{
+		ID:            *user.ID,
+		Username:      *user.Username,
+		Email:         *user.Email,
+		FirstName:     *user.FirstName,
+		LastName:      *user.LastName,
+		EmailVerified: *user.EmailVerified,
+		Enabled:       *user.Enabled,
+		Attributes:    *user.Attributes,
+	}, nil
+}
+
 func (u *AdminUsecase) mapToDTO(admin *domain.Admin) *dtos.AdminDTO {
 	return &dtos.AdminDTO{
 		ID:          admin.ID,

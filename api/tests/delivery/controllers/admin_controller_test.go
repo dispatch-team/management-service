@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/timid-zy/dispatch-management-service/delivery/controllers"
@@ -231,6 +232,70 @@ func TestAdminController_Login(t *testing.T) {
 			ctx.Request.Header.Set("Content-Type", "application/json")
 
 			controller.Login(ctx)
+
+			assert.Equal(t, tt.expectedStatus, w.Code)
+		})
+	}
+}
+
+func TestAdminController_GetUserInfo(t *testing.T) {
+	keycloakID := "user-123"
+	token := "valid-token"
+	tests := []struct {
+		name           string
+		keycloakID     string
+		token          string
+		setupMocks     func(m *mocks.MockAdminUsecase)
+		expectedStatus int
+	}{
+		{
+			name:       "success",
+			keycloakID: keycloakID,
+			token:      "Bearer " + token,
+			setupMocks: func(m *mocks.MockAdminUsecase) {
+				m.On("GetUserInfo", mock.Anything, token, keycloakID).Return(&dtos.KeycloakUserDTO{}, nil)
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
+			name:           "missing id",
+			keycloakID:     "",
+			token:          "Bearer " + token,
+			setupMocks:     func(m *mocks.MockAdminUsecase) {},
+			expectedStatus: http.StatusBadRequest,
+		},
+		{
+			name:           "invalid token format",
+			keycloakID:     keycloakID,
+			token:          "invalid-token",
+			setupMocks:     func(m *mocks.MockAdminUsecase) {},
+			expectedStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "usecase error",
+			keycloakID: keycloakID,
+			token:      "Bearer " + token,
+			setupMocks: func(m *mocks.MockAdminUsecase) {
+				m.On("GetUserInfo", mock.Anything, token, keycloakID).Return(nil, domain.NewInternalError("error", nil))
+			},
+			expectedStatus: http.StatusInternalServerError,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mu := mocks.NewMockAdminUsecase(t)
+			tt.setupMocks(mu)
+			controller := controllers.NewAdminController(mu)
+
+			ctx, w := test_helpers.SetupGinContext()
+			ctx.Params = []gin.Param{{Key: "id", Value: tt.keycloakID}}
+			ctx.Request, _ = http.NewRequest("GET", "/", nil)
+			if tt.token != "" {
+				ctx.Request.Header.Set("Authorization", tt.token)
+			}
+
+			controller.GetUserInfo(ctx)
 
 			assert.Equal(t, tt.expectedStatus, w.Code)
 		})

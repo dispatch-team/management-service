@@ -17,6 +17,17 @@ type AdminDTO struct {
 	Status      string `json:"status"`
 }
 
+type KeycloakUserDTO struct {
+	ID            string              `json:"id"`
+	Username      string              `json:"username"`
+	Email         string              `json:"email"`
+	FirstName     string              `json:"first_name"`
+	LastName      string              `json:"last_name"`
+	EmailVerified bool                `json:"email_verified"`
+	Enabled       bool                `json:"enabled"`
+	Attributes    map[string][]string `json:"attributes"`
+}
+
 type LoginRequest struct {
 	Username string `json:"username" binding:"required"`
 	Password string `json:"password" binding:"required"`
