@@ -20,11 +20,14 @@ type AdminUsecase interface {
 	GetAdminProfile(ctx context.Context, user *AuthenticatedUser) (*dtos.AdminDTO, error)
 	UpdateAdminProfile(ctx context.Context, user *AuthenticatedUser, dto *dtos.UpdateAdminDTO) (*dtos.AdminDTO, error)
 	Login(ctx context.Context, req *dtos.LoginRequest) (*dtos.LoginResponse, error)
+	GetUserInfo(ctx context.Context, token string, keycloakID string) (*dtos.KeycloakUserDTO, error)
+	GetUserInfoByUsername(ctx context.Context, token string, username string) (*dtos.KeycloakUserDTO, error)
 }
 
 type KeycloakService interface {
 	CreateUser(ctx context.Context, token, realm string, user gocloak.User) (string, error)
 	GetUserByID(ctx context.Context, token, realm, userID string) (*gocloak.User, error)
+	GetUsers(ctx context.Context, token, realm string, params gocloak.GetUsersParams) ([]*gocloak.User, error)
 	UpdateUser(ctx context.Context, token, realm string, user gocloak.User) error
 	DeleteUser(ctx context.Context, token, realm, userID string) error
 	GetToken(ctx context.Context, realm, clientID, clientSecret, username, password string) (*gocloak.JWT, error)

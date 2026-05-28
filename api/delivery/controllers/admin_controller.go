@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/timid-zy/dispatch-management-service/domain"
@@ -30,6 +31,54 @@ func (c *AdminController) GetProfile(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, admin)
+}
+
+func (c *AdminController) GetUserInfo(ctx *gin.Context) {
+	keycloakID := ctx.Param("id")
+	if keycloakID == "" {
+		handleError(ctx, domain.NewBadRequestError("keycloak id is required"))
+		return
+	}
+
+	authHeader := ctx.GetHeader("Authorization")
+	tokenParts := strings.Split(authHeader, " ")
+	if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
+		handleError(ctx, domain.NewUnauthorizedError("invalid token format"))
+		return
+	}
+	token := tokenParts[1]
+
+	user, err := c.adminUsecase.GetUserInfo(ctx.Request.Context(), token, keycloakID)
+	if err != nil {
+		handleError(ctx, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
+}
+
+func (c *AdminController) GetUserInfoByUsername(ctx *gin.Context) {
+	username := ctx.Param("username")
+	if username == "" {
+		handleError(ctx, domain.NewBadRequestError("username is required"))
+		return
+	}
+
+	authHeader := ctx.GetHeader("Authorization")
+	tokenParts := strings.Split(authHeader, " ")
+	if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
+		handleError(ctx, domain.NewUnauthorizedError("invalid token format"))
+		return
+	}
+	token := tokenParts[1]
+
+	user, err := c.adminUsecase.GetUserInfoByUsername(ctx.Request.Context(), token, username)
+	if err != nil {
+		handleError(ctx, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
 }
 
 func (c *AdminController) UpdateProfile(ctx *gin.Context) {
