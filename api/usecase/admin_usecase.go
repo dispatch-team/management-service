@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"log"
 	"strings"
 
 	"github.com/Nerzal/gocloak/v13"
@@ -141,15 +142,15 @@ func (u *AdminUsecase) GetUserInfo(ctx context.Context, keycloakID string) (*dto
 		return nil, err
 	}
 
+	log.Println(user)
+
 	return &dtos.KeycloakUserDTO{
-		ID:            *user.ID,
-		Username:      *user.Username,
-		Email:         *user.Email,
-		FirstName:     *user.FirstName,
-		LastName:      *user.LastName,
-		EmailVerified: *user.EmailVerified,
-		Enabled:       *user.Enabled,
-		Attributes:    *user.Attributes,
+		ID:         *user.ID,
+		Username:   *user.Username,
+		KeycloakID: *user.ID,
+		Email:      *user.Email,
+		FirstName:  *user.FirstName,
+		LastName:   *user.LastName,
 	}, nil
 }
 
@@ -173,14 +174,12 @@ func (u *AdminUsecase) GetUserInfoByUsername(ctx context.Context, username strin
 
 	user := users[0]
 	return &dtos.KeycloakUserDTO{
-		ID:            *user.ID,
-		Username:      *user.Username,
-		Email:         *user.Email,
-		FirstName:     *user.FirstName,
-		LastName:      *user.LastName,
-		EmailVerified: *user.EmailVerified,
-		Enabled:       *user.Enabled,
-		Attributes:    *user.Attributes,
+		ID:         *user.ID,
+		Username:   *user.Username,
+		KeycloakID: *user.ID,
+		Email:      *user.Email,
+		FirstName:  *user.FirstName,
+		LastName:   *user.LastName,
 	}, nil
 }
 
